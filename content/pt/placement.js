@@ -1,0 +1,16 @@
+CapyLearn.placement('pt',{
+sel:[SEL(`👩‍🏫`,`Ela ___ professora.`,0,`é`,`Correcto: ela + é (ser).`,`sou`,`«sou» solo va con «eu».`,`são`,`«são» es plural.`),
+SEL(`🏞️`,`Ontem eu ___ ao parque.`,0,`fui`,`Correcto: pretérito del verbo ir (eu fui).`,`vou`,`«vou» es presente (voy).`,`indo`,`«indo» es gerundio (yendo).`)],
+rsel:[RSEL(`🎩`,`Sue tem um chapéu verde.`,`De que cor é o chapéu?`,1,`Vermelho`,`vermelho = rojo.`,`Verde`,`Correcto.`,`Azul`,`azul = azul.`),
+RSEL(`🧺`,`No sábado passado, Pedro foi ao mercado com a mãe. Eles compraram maçãs, pão e queijo, mas esqueceram o leite.`,`O que eles esqueceram?`,2,`O pão`,`Compraron pan.`,`O queijo`,`Compraron queso.`,`O leite`,`Correcto: «esqueceram o leite».`)],
+rwr:[RWR(`🐦`,`Paulo tem três pássaros.`,`Quantos pássaros Paulo tem?`,`Três|3|Três pássaros|Ele tem três pássaros|Paulo tem três pássaros`,`«três» = tres.`),
+RWR(`🏃`,`A Ana é mais alta que o irmão, mas ele é mais rápido que ela.`,`Quem é mais rápido?`,`O irmão|O irmão dela|Ele|O irmão é mais rápido|Ele é mais rápido`,`«mais rápido que» = más rápido que. «ele» = el hermano.`)],
+wr:[WR(`🤝`,`Tú eres mi amigo.`,`Você é meu amigo|Tu és meu amigo|Tu é meu amigo`,[],`En Brasil se usa «você». «meu amigo» = mi amigo.`),
+WR(`🍕`,`Ayer comí pizza.`,`Ontem eu comi pizza|Eu comi pizza ontem|Comi pizza ontem|Ontem comi pizza`,[[/comia/,`«comia» es imperfecto; para algo terminado ayer usa el pretérito: comi.`],[/ontem eu como/,`Con «ontem» el verbo va en pasado: comi.`]],`Pretérito de comer: eu comi.`)],
+lis:[LIS(`🏠`,`Esta é a minha casa.`,0,`«esta» = esta; «minha» = mi.`),
+LIS(`📚`,`Eu fui à biblioteca ontem à tarde.`,0,`«fui à» = fui a la. «ontem à tarde» = ayer por la tarde.`)],
+spk:[SPK(`👋`,`Saluda y di cómo te llamas.`,`Olá, meu nome é Chris.`,[[/\b(ola|oi)\b/,`Saludaste.`,0.5],[/(meu nome e|me chamo|eu sou) \w+/,`Dijiste tu nombre.`,0.5]],`Saludo + Meu nome é...`),
+SPK(`⏪`,`Cuenta, en una frase, algo que hiciste ayer.`,`Ontem eu joguei futebol.`,[[/\b(fui|comi|joguei|assisti|visitei|trabalhei|estudei|tive|vi|fiquei|dormi|cozinhei|limpei|andei|falei|li|fiz)\b/,`Usaste un verbo en pasado.`,1]],`Para ayer usa pretérito: joguei, fui, comi...`)],
+ord:[ORD(`🐶`,`Yo tengo un perro`,`Eu tenho um cachorro`,`sujeto + verbo + complemento.`),
+ORD(`🏫`,`Ella no fue a la escuela ayer`,`Ela não foi à escola ontem`,`«não» antes del verbo; «foi» = fue.`)],
+});

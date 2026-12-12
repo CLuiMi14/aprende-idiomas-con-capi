@@ -1,0 +1,16 @@
+CapyLearn.placement('fr',{
+sel:[SEL(`👩‍🏫`,`Elle ___ professeure.`,0,`est`,`Correcto: elle + est.`,`suis`,`«suis» solo va con «je».`,`sont`,`«sont» es plural.`),
+SEL(`🏞️`,`Hier, je ___ au parc.`,0,`suis allé`,`Correcto: pasado compuesto de aller con être (je suis allé).`,`vais`,`«vais» es presente.`,`allant`,`«allant» es gerundio.`)],
+rsel:[RSEL(`🎩`,`Sue a un chapeau vert.`,`De quelle couleur est le chapeau ?`,1,`Rouge`,`rouge = rojo.`,`Vert`,`Correcto.`,`Bleu`,`bleu = azul.`),
+RSEL(`🧺`,`Samedi dernier, Pedro est allé au marché avec sa mère. Ils ont acheté des pommes, du pain et du fromage, mais ils ont oublié le lait.`,`Qu'ont-ils oublié ?`,2,`Le pain`,`Compraron pan.`,`Le fromage`,`Compraron queso.`,`Le lait`,`Correcto: «oublié» = olvidaron.`)],
+rwr:[RWR(`🐦`,`Paul a trois oiseaux.`,`Combien d'oiseaux Paul a-t-il ?`,`Trois|3|Trois oiseaux|Il a trois oiseaux|Paul a trois oiseaux`,`«trois» = tres. «oiseaux» = pájaros.`),
+RWR(`🏃`,`Anna est plus grande que son frère, mais il est plus rapide qu'elle.`,`Qui est le plus rapide ?`,`Son frère|Le frère|Il|Il est plus rapide|Son frère est plus rapide|Le frère d'Anna`,`«plus rapide que» = más rápido que. «il» = el hermano.`)],
+wr:[WR(`🤝`,`Tú eres mi amigo.`,`Tu es mon ami|Tu es mon amie`,[],`tu + es + mon + ami.`),
+WR(`🍕`,`Ayer comí pizza.`,`Hier, j'ai mangé une pizza|J'ai mangé une pizza hier|Hier j'ai mangé de la pizza|J'ai mangé de la pizza hier|Hier, j'ai mangé de la pizza`,[[/hier je mange/,`Para ayer usa pasado compuesto: «j'ai mangé».`]],`Pasado compuesto: avoir + participio (mangé).`)],
+lis:[LIS(`🏠`,`Voici ma maison.`,0,`«voici» = aquí está. «maison» = casa.`),
+LIS(`📚`,`Je suis allé à la bibliothèque hier après-midi.`,0,`«bibliothèque» = biblioteca. «hier» = ayer.`)],
+spk:[SPK(`👋`,`Saluda y di cómo te llamas.`,`Bonjour, je m'appelle Chris.`,[[/\b(bonjour|salut|coucou)\b/,`Saludaste.`,0.5],[/(je m'appelle|je suis) \w+/,`Dijiste tu nombre.`,0.5]],`Saludo + Je m'appelle...`),
+SPK(`⏪`,`Cuenta, en una frase, algo que hiciste ayer.`,`Hier, j'ai joué au football.`,[[/\b(j'ai|nous avons|je suis|nous sommes) \w+/,`Usaste el pasado compuesto.`,1]],`Pasado compuesto: j'ai / je suis + participio.`)],
+ord:[ORD(`🐶`,`Yo tengo un perro`,`J'ai un chien`,`sujeto + verbo + complemento.`),
+ORD(`🏫`,`Ella no fue a la escuela ayer`,`Elle n'est pas allée à l'école hier`,`Negación rodea al auxiliar: n'est pas. «allée» concuerda con «elle».`)],
+});

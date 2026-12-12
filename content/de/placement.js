@@ -1,0 +1,16 @@
+CapyLearn.placement('de',{
+sel:[SEL(`👩‍🏫`,`Sie ___ Lehrerin. (ella)`,0,`ist`,`Correcto: sie (ella) + ist.`,`bin`,`«bin» solo va con «ich».`,`sind`,`«sind» es plural.`),
+SEL(`🏞️`,`Gestern ___ ich in den Park gegangen.`,0,`bin`,`Correcto: los verbos de movimiento forman el perfecto con «sein»: ich bin gegangen.`,`habe`,`«habe» (haben) no se usa con gehen.`,`ist`,`«ist» no va con «ich».`)],
+rsel:[RSEL(`🎩`,`Sue hat einen grünen Hut.`,`Welche Farbe hat der Hut?`,1,`Rot`,`rot = rojo.`,`Grün`,`Correcto: grün = verde.`,`Blau`,`blau = azul.`),
+RSEL(`🧺`,`Letzten Samstag ist Pedro mit seiner Mutter zum Markt gegangen. Sie haben Äpfel, Brot und Käse gekauft, aber sie haben die Milch vergessen.`,`Was haben sie vergessen?`,2,`Das Brot`,`Compraron pan.`,`Den Käse`,`Compraron queso.`,`Die Milch`,`Correcto: «vergessen» = olvidar.`)],
+rwr:[RWR(`🐦`,`Paul hat drei Vögel.`,`Wie viele Vögel hat Paul?`,`Drei|3|Drei Vögel|Er hat drei Vögel|Paul hat drei Vögel`,`«drei» = tres. «Vögel» = pájaros.`),
+RWR(`🏃`,`Anna ist größer als ihr Bruder, aber er ist schneller als sie.`,`Wer ist schneller?`,`Ihr Bruder|Der Bruder|Er|Er ist schneller|Ihr Bruder ist schneller`,`«schneller als» = más rápido que. «er» = el hermano.`)],
+wr:[WR(`🤝`,`Tú eres mi amigo.`,`Du bist mein Freund`,[],`du + bist + mein + Freund.`),
+WR(`🍕`,`Ayer comí pizza.`,`Gestern habe ich Pizza gegessen|Ich habe gestern Pizza gegessen`,[[/ich esse gestern/,`Para ayer usa pasado: «habe ... gegessen».`],[/ich habe gegessen pizza/,`El participio va al final: ... Pizza GEGESSEN.`]],`Perfecto: haben + participio al final (gegessen).`)],
+lis:[LIS(`🏠`,`Das ist mein Haus.`,0,`«das» suena «das». «Haus» = casa.`),
+LIS(`📚`,`Ich bin gestern Nachmittag in die Bibliothek gegangen.`,0,`«Bibliothek» = biblioteca. «gegangen» = fui (participio).`)],
+spk:[SPK(`👋`,`Saluda y di cómo te llamas.`,`Hallo, ich heiße Chris.`,[[/\b(hallo|hi|guten tag)\b/,`Saludaste.`,0.5],[/(ich heisse|mein name ist|ich bin) \w+/,`Dijiste tu nombre.`,0.5]],`Saludo + Ich heiße...`),
+SPK(`⏪`,`Cuenta, en una frase, algo que hiciste ayer.`,`Gestern habe ich Fußball gespielt.`,[[/\b(habe|bin|haben|sind)\b.*\bge\w+(t|en)\b|\b(war|hatte)\b/,`Usaste el pasado (perfecto o war/hatte).`,1]],`Perfecto: haben/sein + participio.`)],
+ord:[ORD(`🐶`,`Yo tengo un perro`,`Ich habe einen Hund`,`sujeto + verbo + complemento.`),
+ORD(`🏫`,`Ella no fue a la escuela ayer`,`Sie ist gestern nicht zur Schule gegangen`,`Perfecto: sein + ... + participio al final (gegangen).`)],
+});

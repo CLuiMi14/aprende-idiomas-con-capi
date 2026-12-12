@@ -1,0 +1,16 @@
+CapyLearn.placement('it',{
+sel:[SEL(`👩‍🏫`,`Lei ___ insegnante.`,0,`è`,`Correcto: lei + è.`,`sono`,`«sono» va con «io» o «loro».`,`sei`,`«sei» va con «tu».`),
+SEL(`🏞️`,`Ieri io ___ al parco.`,0,`sono andato`,`Correcto: pasado de andare con essere (sono andato/a).`,`vado`,`«vado» es presente.`,`andando`,`«andando» es gerundio.`)],
+rsel:[RSEL(`🎩`,`Sue ha un cappello verde.`,`Di che colore è il cappello?`,1,`Rosso`,`rosso = rojo.`,`Verde`,`Correcto.`,`Blu`,`blu = azul.`),
+RSEL(`🧺`,`Sabato scorso Pedro è andato al mercato con sua madre. Hanno comprato mele, pane e formaggio, ma hanno dimenticato il latte.`,`Che cosa hanno dimenticato?`,2,`Il pane`,`Compraron pan.`,`Il formaggio`,`Compraron queso.`,`Il latte`,`Correcto: «dimenticato» = olvidaron.`)],
+rwr:[RWR(`🐦`,`Paolo ha tre uccelli.`,`Quanti uccelli ha Paolo?`,`Tre|3|Tre uccelli|Ha tre uccelli|Paolo ha tre uccelli`,`«tre» = tres. «uccelli» = pájaros.`),
+RWR(`🏃`,`Anna è più alta di suo fratello, ma lui è più veloce di lei.`,`Chi è più veloce?`,`Suo fratello|Il fratello|Lui|È più veloce|Suo fratello è più veloce|Il fratello di Anna`,`«più veloce di» = más rápido que. «lui» = el hermano.`)],
+wr:[WR(`🤝`,`Tú eres mi amigo.`,`Tu sei mio amico|Sei mio amico|Tu sei il mio amico|Sei il mio amico`,[],`tu + sei + mio + amico.`),
+WR(`🍕`,`Ayer comí pizza.`,`Ieri ho mangiato la pizza|Ho mangiato la pizza ieri|Ieri ho mangiato pizza|Ho mangiato pizza ieri`,[[/ieri mangio/,`Para ayer usa pasado: «ho mangiato».`]],`Pasado próximo: avere + participio (mangiato).`)],
+lis:[LIS(`🏠`,`Questa è la mia casa.`,0,`«questa» = esta. «mia» = mi.`),
+LIS(`📚`,`Ieri pomeriggio sono andato in biblioteca.`,0,`«ieri» = ayer. «biblioteca» = biblioteca.`)],
+spk:[SPK(`👋`,`Saluda y di cómo te llamas.`,`Ciao, mi chiamo Chris.`,[[/\b(ciao|buongiorno|salve)\b/,`Saludaste.`,0.5],[/(mi chiamo|sono) \w+/,`Dijiste tu nombre.`,0.5]],`Saludo + Mi chiamo...`),
+SPK(`⏪`,`Cuenta, en una frase, algo que hiciste ayer.`,`Ieri ho giocato a calcio.`,[[/\b(ho|abbiamo|sono|siamo) \w+(ato|ata|ito|ita|uto|uta|so|sa|to|ta)\b/,`Usaste el pasado próximo.`,1]],`Pasado próximo: ho/sono + participio.`)],
+ord:[ORD(`🐶`,`Yo tengo un perro`,`Ho un cane`,`En italiano el pronombre puede omitirse.`),
+ORD(`🏫`,`Ella no fue a la escuela ayer`,`Lei non è andata a scuola ieri`,`«non» antes del verbo; «andata» concuerda con «lei».`)],
+});

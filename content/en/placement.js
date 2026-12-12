@@ -1,0 +1,16 @@
+CapyLearn.placement('en',{
+sel:[{em:'👩‍🏫',q:'She ___ a teacher.',o:[O('am','"am" solo va con I.'),O('is','Correcto: she + is.'),O('are','"are" va con you/we/they.')],a:1},
+{em:'🏞️',q:'Yesterday I ___ to the park.',o:[O('go','"go" es presente; "yesterday" pide pasado.'),O('went','Correcto: pasado de go = went.'),O('going','"going" necesita un auxiliar (was going).')],a:1}],
+rsel:[{em:'🎩',t:'Sue has a green hat.',q:'What color is the hat?',o:[O('Red','red = rojo.'),O('Green','Correcto.'),O('Blue','blue = azul.')],a:1},
+{em:'🧺',t:'Last Saturday, Pedro went to the market with his mother. They bought apples, bread and cheese, but they forgot the milk.',q:'What did they forget?',o:[O('The bread','Compraron el pan.'),O('The cheese','Compraron el queso.'),O('The milk','Correcto: "forgot the milk".')],a:2}],
+rwr:[{em:'🐦',t:'Pablo has three birds.',q:'How many birds does Pablo have?',ok:['three','3','Three birds','He has three birds','Pablo has three birds'],w:'"three" = tres.'},
+{em:'🏃',t:'Anna is taller than her brother, but he is faster than her.',q:'Who is faster?',ok:['Her brother','The brother','He is faster','Her brother is faster','Anna\'s brother'],w:'"faster than" = más rápido que. "he" se refiere al hermano.'}],
+wr:[{em:'🤝',q:'Tú eres mi amigo.',ok:['You are my friend'],h:[],w:'you + are + my + friend.'},
+{em:'🍕',q:'Ayer comí pizza.',ok:['I ate pizza yesterday','Yesterday I ate pizza'],h:[[/eated/,'"eat" es irregular: pasado = ate.'],[/i eat pizza yesterday/,'Con "yesterday" el verbo va en pasado: ate.']],w:'Pasado irregular: eat → ate.'}],
+lis:[{em:'🏠',say:'This is my house.',ok:['This is my house'],w:'"this" suena /dis/.'},
+{em:'📚',say:'I went to the library yesterday afternoon.',ok:['I went to the library yesterday afternoon'],w:'"went" = pasado de go. library = biblioteca.'}],
+spk:[{em:'👋',q:'Saluda y di cómo te llamas.',ex:'Hello, my name is Chris.',chk:[[/(hello|hi)/,'Saludaste.',0.5],[/(my name is|i am) \w+/,'Dijiste tu nombre.',0.5]],w:'Saludo + My name is ...'},
+{em:'⏪',q:'Cuenta, en una frase, algo que hiciste ayer.',ex:'Yesterday I played soccer.',chk:[[/\b(i|we) (went|ate|played|watched|visited|worked|studied|had|saw|was|stayed|slept|cooked|cleaned|walked|talked|read|did)\b/,'Usaste un verbo en pasado.',1]],w:'Para ayer usa pasado: played, went, ate...'}],
+ord:[{em:'🐶',es:'Yo tengo un perro',ok:'I have a dog',w:'sujeto + verbo + complemento.'},
+{em:'🏫',es:'Ella no fue a la escuela ayer',ok:'She did not go to school yesterday',w:'Pasado negativo: did not + verbo base (go, no went).'}],
+});
