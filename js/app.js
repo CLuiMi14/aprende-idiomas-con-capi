@@ -35,7 +35,8 @@ let ROOT={name:'',langs:{}};
 try{const r=localStorage.getItem(KEY2);if(r){ROOT=Object.assign(ROOT,JSON.parse(r));}else{const o=localStorage.getItem(KEY1);if(o)ROOT.langs.en=Object.assign(freshL(),JSON.parse(o));}}catch(e){}
 let S=null,LC=null,BANK=null,PLACE=null,ITEMS=null;
 const ITEMSBY={};
-function save(){try{localStorage.setItem(KEY2,JSON.stringify(ROOT));}catch(e){}}
+let saveWarnAt=0;
+function save(){try{localStorage.setItem(KEY2,JSON.stringify(ROOT));return true;}catch(e){const n=Date.now();if(n-saveWarnAt>10000){saveWarnAt=n;toast('⚠️ No pude guardar tu avance (almacenamiento lleno o bloqueado). Descarga un respaldo.');}return false;}}
 function buildItems(code){if(ITEMSBY[code])return ITEMSBY[code];const B=LOADED[code].BANK,P=LOADED[code].PLACE,I={};
   SKS.forEach(k=>{Object.keys(B[k]).forEach(l=>B[k][l].forEach((it,i)=>{it.id=k+'.'+l+'.'+i;it.skill=k;it.level=l;it.idx=i;I[it.id]=it;}));P[k].forEach((it,i)=>{it.id='P.'+k+'.'+i;it.skill=k;it.level=LV[i];I[it.id]=it;});});
   return ITEMSBY[code]=I;}
@@ -142,6 +143,56 @@ const flag=(code,w=30)=>`<svg viewBox="0 0 30 20" width="${w}" height="${w*2/3}"
 const mascots=(m='happy',s=84)=>`<div class="mascots">${capy(m,s)}${LC?animal(LC,Math.round(s*0.62)):''}</div>`;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2800);}
 
+// ---------- Extras: información, PIN opcional y aviso de respaldo ----------
+const APP_VER='1.1';
+const KPIN='capy_pin',KBK='capy_lastbk',KSINCE='capy_since',KPREV='idiomas_proto_v2_prev';
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}};
+if(!lsGet(KSINCE))lsSet(KSINCE,String(Date.now()));
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+const markBackup=()=>lsSet(KBK,String(Date.now()));
+function bkDays(){const t=+lsGet(KBK)||+lsGet(KSINCE)||Date.now();return Math.max(0,Math.floor((Date.now()-t)/864e5));}
+const hasProgress=()=>LCODES.some(c=>ROOT.langs[c]&&ROOT.langs[c].placed);
+const bkDue=()=>hasProgress()&&bkDays()>=7;
+function overlay(html){const o=document.createElement('div');o.className='ovl';o.innerHTML='<div class="ovl-box">'+html+'</div>';document.body.appendChild(o);return o;}
+function showInfo(){
+  const o=overlay(`<h2>ℹ️ CapyLearn ${APP_VER}</h2><ul class="small info">
+<li><b>Qué es:</b> practica inglés, portugués, alemán, italiano y francés con Capi. Niveles A1 a C2, notas de 1 a 7.</li>
+<li><b>Tus datos:</b> el avance se guarda solo en este dispositivo. No hay cuentas ni servidor.</li>
+<li><b>Respaldo:</b> descárgalo cada semana. El archivo no está cifrado: guárdalo en un lugar seguro.</li>
+<li><b>Micrófono (🎤):</b> el navegador puede enviar tu voz a su proveedor (en Chrome, Google) para transcribirla. Si no quieres, escribe.</li>
+<li><b>PIN:</b> es opcional. Solo bloquea la pantalla al abrir; no cifra los datos.</li>
+<li><b>Ejercicios:</b> no fueron revisados por hablantes nativos. Si ves un error, se corrige en los archivos de content/.</li>
+<li><b>Sin conexión:</b> funciona después de abrirla una vez con internet.</li></ul><button class="btn" data-x>Cerrar</button>`);
+  o.querySelector('[data-x]').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove();};}
+const pinOK=()=>!!(window.crypto&&crypto.subtle&&window.TextEncoder);
+async function hashPin(p,salt){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p));return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+function getPin(){try{const p=JSON.parse(lsGet(KPIN)||'null');return p&&p.h&&p.s?p:null;}catch(e){return null;}}
+const pinField=(id,ph)=>`<input class="inp" id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="${ph}">`;
+function managePin(){
+  if(!pinOK()){toast('Este navegador no permite crear un PIN.');return;}
+  const p=getPin();
+  const o=overlay(p?`<h2>🔒 PIN activo</h2><p class="small muted">Escribe tu PIN actual para quitarlo.</p>${pinField('pa','PIN actual')}<p class="small" id="pm"></p><div class="row2"><button class="btn sm alt" data-x>Cancelar</button><button class="btn sm" data-ok>Quitar PIN</button></div>`
+   :`<h2>🔒 Crear PIN (opcional)</h2><p class="small muted">Se pedirá al abrir la app. Solo bloquea la pantalla; no cifra los datos. Si lo olvidas, solo se recupera borrando el avance de este dispositivo: descarga un respaldo antes.</p>${pinField('pa','PIN de 4 a 8 números')}${pinField('pb','Repite el PIN')}<p class="small" id="pm"></p><div class="row2"><button class="btn sm alt" data-x>Cancelar</button><button class="btn sm" data-ok>Guardar PIN</button></div>`);
+  const msg=o.querySelector('#pm');o.querySelector('[data-x]').onclick=()=>o.remove();
+  o.querySelector('[data-ok]').onclick=async()=>{const a=o.querySelector('#pa').value;
+    if(p){if(await hashPin(a,p.s)!==p.h){msg.textContent='PIN incorrecto.';return;}try{localStorage.removeItem(KPIN);}catch(e){}o.remove();toast('PIN quitado.');return;}
+    if(!/^\d{4,8}$/.test(a)){msg.textContent='Usa 4 a 8 números.';return;}
+    if(a!==o.querySelector('#pb').value){msg.textContent='Los PIN no coinciden.';return;}
+    const s=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(!lsSet(KPIN,JSON.stringify({s,h:await hashPin(a,s)}))){msg.textContent='No pude guardar el PIN.';return;}
+    o.remove();toast('PIN activado.');};}
+function lockScreen(){
+  const p=getPin();if(!p||!pinOK())return;
+  const o=overlay(`<h2>🔒 CapyLearn</h2><p class="small muted">Escribe tu PIN.</p>${pinField('pl','PIN')}<p class="small" id="pm"></p><button class="btn" data-ok>Entrar</button><button class="btn alt sm" data-f style="margin-top:14px">Olvidé mi PIN</button>`);
+  o.classList.add('lock');const msg=o.querySelector('#pm'),inp=o.querySelector('#pl'),fb=o.querySelector('[data-f]');let armed=false;
+  const tryIt=async()=>{if(await hashPin(inp.value,p.s)===p.h){o.remove();}else{msg.textContent='PIN incorrecto.';inp.value='';}};
+  o.querySelector('[data-ok]').onclick=tryIt;inp.onkeydown=e=>{if(e.key==='Enter')tryIt();};
+  fb.onclick=()=>{if(!armed){armed=true;fb.textContent='¿Seguro? Borra TODO tu avance de este dispositivo. Toca otra vez.';setTimeout(()=>{armed=false;fb.textContent='Olvidé mi PIN';},5000);return;}
+    try{localStorage.removeItem(KEY2);localStorage.removeItem(KEY1);localStorage.removeItem(KPIN);localStorage.removeItem(KPREV);}catch(e){}location.reload();};
+  setTimeout(()=>inp.focus(),50);}
+lockScreen();
+
 // ---------- Navegación ----------
 let nav='menu',cur=null;
 function go(n){if(n!=='menu'&&!LC)n='menu';nav=n;cur=null;view();window.scrollTo(0,0);}
@@ -169,7 +220,9 @@ function bind(){
 }
 let resetArmed=false;
 function act(a,btn){
-  if(a==='place')startPlacement();
+  if(a==='info')showInfo();
+  else if(a==='pin')managePin();
+  else if(a==='place')startPlacement();
   else if(a==='next')nextEx();
   else if(a==='reset'){if(!resetArmed){resetArmed=true;btn.textContent='¿Seguro? Toca otra vez para borrar '+LANGS[LC].n;setTimeout(()=>{resetArmed=false;},4000);return;}resetArmed=false;ROOT.langs[LC]=freshL();selectLang(LC);save();go('home');toast('Progreso de '+LANGS[LC].n+' reiniciado.');}
   else if(a==='repaso')startRepaso();
@@ -178,15 +231,16 @@ function act(a,btn){
 
 // ---------- Vistas ----------
 const bar=(a,b)=>`<div class="bar"><i style="width:${Math.min(100,Math.round(100*a/b))}%"></i></div>`;
-function topbar(){return `<div class="topbar"><button class="back" data-go="menu">← Idiomas</button><span class="langtag">${flag(LC,26)} ${esc(LANGS[LC].full)}</span></div>`;}
+function topbar(){return `<div class="topbar"><button class="back" data-go="menu">← Idiomas</button><span class="langtag">${flag(LC,26)} ${esc(LANGS[LC].full)}</span><button class="ibtn" data-act="info" aria-label="Información">ℹ️</button></div>`;}
 function menuView(){
   const g=streakOf(globalDays());
   const tiles=LCODES.map(c=>{const s=ROOT.langs[c];const placed=s&&s.placed;const m=placed?minLvOf(s):0,av=placed?avgOf(s):null;
     return `<button class="tile" data-lang="${c}"><div class="tile-art">${animal(c,70)}<span class="tile-flag">${flag(c,34)}</span></div><div class="tile-name">${esc(LANGS[c].n)}</div><div class="tile-meta">${placed?`<span class="pill">${courseDone(s)?'🎓 Curso completo':LVICON[LV[m]]+' Nivel '+LV[m]}</span><div class="small">Promedio: <b>${av!==null?fmt(av):'—'}</b></div>${bar(progressOf(s),1)}`:`<span class="pill soft">Sin empezar</span><div class="small muted">Empieza con la prueba de nivel</div>`}</div></button>`;}).join('');
-  return `<div class="card hero row">${capy(g>0?'happy':'wow',88)}<div><h1>${ROOT.name?'¡Hola, '+esc(ROOT.name)+'!':'¡Hola! Soy Capi 🌿'}</h1><p class="muted">¿Qué idioma practicamos hoy?</p>${g>0?`<span class="pill">🔥 Racha: ${g} ${g===1?'día':'días'}</span>`:''}</div></div>
+  return `<div class="card hero row">${capy(g>0?'happy':'wow',88)}<div><h1>${ROOT.name?'¡Hola, '+esc(ROOT.name)+'!':'¡Hola! Soy Capi 🌿'}</h1><p class="muted">¿Qué idioma practicamos hoy?</p>${g>0?`<span class="pill">🔥 Racha: ${g} ${g===1?'día':'días'}</span>`:''}</div><button class="ibtn" data-act="info" aria-label="Información">ℹ️</button></div>
 ${ROOT.name?'':`<div class="card"><p class="small muted">¿Cómo te llamas? (se guarda solo en este dispositivo)</p><div class="row"><input id="nameIn" class="inp" style="margin:0" placeholder="Tu nombre" maxlength="30"><button id="nameBtn" class="btn sm">Guardar</button></div></div>`}
 <div class="grid">${tiles}</div>
 <p class="small muted center">Cada idioma tiene su propio progreso, guardado en este dispositivo.</p>
+${bkDue()?`<div class="card note"><b>⏰ Hace ${bkDays()} días sin respaldo.</b><br>Descarga tu avance para no perderlo.${DL?'<button class="btn sm" data-bk="dl" style="margin-top:8px">⬇️ Descargar ahora</button>':''}</div>`:''}
 ${backupCard()}
 ${installBtn?`<div class="card"><button class="btn alt" id="inst">📲 Instalar CapyLearn como app</button></div>`:''}`;}
 function introView(){const c=LANGS[LC];return topbar()+`<div class="card hero">${mascots('happy',100)}<h1>¡Vamos con ${esc(c.n)}! 🌿</h1><p>Soy Capi, tu guía. Hoy te acompaña también el ${esc(c.an)}. Empezarás <b>desde cero</b>: primero una <b>prueba de nivel</b> corta para saber dónde estás en cada habilidad.</p></div>
@@ -374,18 +428,17 @@ function summary(root){return LCODES.filter(c=>root.langs[c]&&root.langs[c].plac
 function backupCard(){
   const prev=pending?`<div class="why"><b>Archivo listo para recuperar</b> (${esc(pending.date)}):<br>${esc(summary(pending.root))}<p class="small">Si continúas, esto <b>reemplaza</b> el avance que hay ahora en este dispositivo.</p><div class="row2"><button class="btn sm" data-bk="apply">Reemplazar mi avance</button><button class="btn sm alt" data-bk="cancel">Cancelar</button></div></div>`:'';
   return `<div class="card"><h2>💾 Mi avance</h2><p class="small muted">Para llevar tu avance a otro dispositivo, o guardarlo por si borras los datos del navegador.</p>
-${DL?'<button class="btn alt" data-bk="dl">⬇️ Descargar mi avance</button>':''}
-<label class="btn alt filebtn">📂 Recuperar avance desde un archivo<input type="file" id="bkfile" accept=".json,application/json" hidden></label>
-<button class="btn alt sm" data-bk="txt">${showTxt?'Ocultar':'Respaldo en texto (copiar / pegar)'}</button>
+<div class="sq">${DL?'<button class="sqb" data-bk="dl"><span>⬇️</span>Descargar</button>':''}<label class="sqb filebtn"><span>📂</span>Recuperar<input type="file" id="bkfile" accept=".json,application/json" hidden></label><button class="sqb" data-bk="txt"><span>📋</span>${showTxt?'Ocultar':'Texto'}</button><button class="sqb" data-act="pin"><span>🔒</span>PIN</button><button class="sqb" data-act="info"><span>ℹ️</span>Info</button>${lsGet(KPREV)?'<button class="sqb" data-bk="undo"><span>↩️</span>Deshacer</button>':''}</div>
 ${showTxt?`<textarea id="bktxt" class="inp" rows="4" placeholder="Pega aquí un respaldo para recuperarlo…">${esc(backupJSON())}</textarea><div class="row2"><button class="btn sm alt" data-bk="copy">Copiar</button><button class="btn sm" data-bk="paste">Recuperar desde este texto</button></div>`:''}
 ${prev}</div>`;}
 function bindBackup(){
   document.querySelectorAll('[data-bk]').forEach(b=>b.onclick=async()=>{const a=b.dataset.bk;
-    if(a==='dl'){try{await DL.save({filename:'avance-idiomas-'+dayKey()+'.json',data:backupJSON()});toast('Avance descargado.');}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar. Prueba con el respaldo en texto.');}}
+    if(a==='dl'){try{await DL.save({filename:'avance-idiomas-'+dayKey()+'.json',data:backupJSON()});markBackup();view();toast('Avance descargado.');}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar. Prueba con el respaldo en texto.');}}
     else if(a==='txt'){showTxt=!showTxt;view();}
-    else if(a==='copy'){try{await navigator.clipboard.writeText(backupJSON());toast('Copiado. Pégalo donde quieras guardarlo.');}catch(e){const t=$('#bktxt');if(t){t.select();}toast('Selecciona el texto y cópialo con Ctrl+C.');}}
+    else if(a==='copy'){try{await navigator.clipboard.writeText(backupJSON());markBackup();toast('Copiado. Pégalo donde quieras guardarlo.');}catch(e){const t=$('#bktxt');if(t){t.select();}toast('Selecciona el texto y cópialo con Ctrl+C.');}}
     else if(a==='paste'){const t=$('#bktxt');const r=parseBackup(t?t.value:'');if(!r){toast('Ese texto no es un respaldo válido.');return;}pending=r;view();}
-    else if(a==='apply'&&pending){ROOT=pending.root;pending=null;LC=null;S=null;save();showTxt=false;view();toast('Avance recuperado.');}
+    else if(a==='apply'&&pending){lsSet(KPREV,backupJSON());ROOT=pending.root;pending=null;LC=null;S=null;save();showTxt=false;view();toast('Avance recuperado. Guardé una copia del anterior: botón Deshacer.');}
+    else if(a==='undo'){const r=parseBackup(lsGet(KPREV)||'');if(!r){toast('No hay copia anterior.');return;}lsSet(KPREV,backupJSON());ROOT=r.root;LC=null;S=null;save();view();toast('Volviste al avance anterior.');}
     else if(a==='cancel'){pending=null;view();}});
   const f=$('#bkfile');if(f)f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;if(file.size>3e6){toast('El archivo es demasiado grande.');return;}
     const rd=new FileReader();rd.onload=()=>{const r=parseBackup(String(rd.result));if(!r){toast('Ese archivo no es un respaldo válido.');return;}pending=r;view();window.scrollTo(0,document.body.scrollHeight);};rd.onerror=()=>toast('No pude leer el archivo.');rd.readAsText(file);};
