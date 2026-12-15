@@ -1,3 +1,6 @@
+@font-face{font-family:'Nunito';font-weight:400;font-display:swap;src:url(../fonts/nunito-400.ttf) format('truetype')}
+@font-face{font-family:'Nunito';font-weight:600;font-display:swap;src:url(../fonts/nunito-600.ttf) format('truetype')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(../fonts/nunito-800.ttf) format('truetype')}
 :root{--bg:#fff8ee;--card:#fff;--ink:#2d2a3e;--mut:#6d6a80;--pri:#2a9d8f;--pri2:#1f7a6f;--acc:#f4a261;--ok:#2e9d5b;--no:#d1495b;--mid:#e0a100;--line:#eadfce}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:17px;line-height:1.45;padding-bottom:84px}
@@ -61,3 +64,14 @@ p{margin:.4em 0}.muted{color:var(--mut)}.small{font-size:.86rem}
 .center{text-align:center}
 .filebtn{text-align:center;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2d2a3e;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center;z-index:9}#toast.on{opacity:1}
+
+/* Botones cuadrados semiredondeados (tipo six-pack) */
+.sq{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.sqb{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;color:var(--pri2);border:2px solid var(--pri);border-bottom-width:4px;border-radius:18px;font:800 .92rem 'Nunito',sans-serif;cursor:pointer;padding:6px;text-align:center}
+.sqb span{font-size:1.7rem;line-height:1}.sqb:active{transform:translateY(2px);border-bottom-width:2px}
+@media(min-width:620px){.sq{grid-template-columns:repeat(6,1fr)}}
+.ibtn{flex:none;width:44px;height:44px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:#fff;font-size:1.2rem;cursor:pointer}
+.ovl{position:fixed;inset:0;background:rgba(45,42,62,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100;overflow:auto}
+.ovl.lock{background:var(--bg);z-index:200}
+.ovl-box{background:#fff;border-radius:22px;padding:18px;max-width:440px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.info{padding-left:18px;margin:6px 0}.info li{margin:6px 0}

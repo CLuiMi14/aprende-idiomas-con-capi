@@ -1,9 +1,11 @@
 // CapyLearn: funciona sin conexión.
 // - Archivos propios (app y ejercicios): primero se pide a internet (así los cambios llegan solos) y, si no hay conexión, se usa la copia guardada.
+// - Solo se borran cachés propios (prefijo capylearn-): otras apps del mismo sitio no se tocan.
 // - Si cambias este archivo o la estructura de la app, sube el número de CACHE para limpiar copias viejas.
-const CACHE = 'capylearn-v1';
+const CACHE = 'capylearn-v2';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/helpers.js', 'js/app.js', 'content/manifest.js',
-  'manifest.webmanifest', 'favicon.ico', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+  'manifest.webmanifest', 'favicon.ico', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'fonts/nunito-400.ttf', 'fonts/nunito-600.ttf', 'fonts/nunito-800.ttf'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -24,7 +26,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith('capylearn-') && k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -33,7 +35,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // fuentes de Google, etc.: las maneja el navegador
+  if (url.origin !== location.origin) return; // otros orígenes: las maneja el navegador
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     try {
