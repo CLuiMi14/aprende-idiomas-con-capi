@@ -3,8 +3,8 @@
 // - Autorreparación: cada vez que la app abre con internet, se revisa que estén todos los archivos guardados y se vuelven a bajar los que falten.
 // - Solo se borran cachés propios (prefijo capylearn-): otras apps del mismo sitio no se tocan.
 // - Si cambias este archivo o la estructura de la app, sube el número de CACHE para limpiar copias viejas.
-const CACHE = 'capylearn-v6';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/helpers.js', 'js/app.js', 'mantenimiento.js', 'mant-config.js', 'content/manifest.js',
+const CACHE = 'capylearn-v7';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/helpers.js', 'js/app.js', 'guardar.js', 'mantenimiento.js', 'mant-config.js', 'content/manifest.js',
   'manifest.webmanifest', 'favicon.ico', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/nunito-400.ttf', 'fonts/nunito-600.ttf', 'fonts/nunito-800.ttf'];
 
