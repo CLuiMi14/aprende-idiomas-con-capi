@@ -242,6 +242,7 @@ ${ROOT.name?'':`<div class="card"><p class="small muted">¿Cómo te llamas? (se 
 <p class="small muted center">Cada idioma tiene su propio progreso, guardado en este dispositivo.</p>
 ${bkDue()?`<div class="card note"><b>⏰ Hace ${bkDays()} días sin respaldo.</b><br>Descarga tu avance para no perderlo.${DL?'<button class="btn sm" data-bk="dl" style="margin-top:8px">⬇️ Descargar ahora</button>':''}</div>`:''}
 ${backupCard()}
+<div id="clm-host"></div>
 ${installBtn?`<div class="card"><button class="btn alt" id="inst">📲 Instalar CapyLearn como app</button></div>`:''}`;}
 function introView(){const c=LANGS[LC];return topbar()+`<div class="card hero">${mascots('happy',100)}<h1>¡Vamos con ${esc(c.n)}! 🌿</h1><p>Soy Capi, tu guía. Hoy te acompaña también el ${esc(c.an)}. Empezarás <b>desde cero</b>: primero una <b>prueba de nivel</b> corta para saber dónde estás en cada habilidad.</p></div>
 <div class="card"><h2>¿Qué significan A1, A2…?</h2><p class="muted">Son los niveles internacionales de idiomas (se llaman <b>CEFR</b>). Van de A1 (principiante) a C2 (casi nativo). Para terminar el curso, el examen final de C2 exige 6,0 o más.</p>${LV.map(l=>`<div class="lvrow"><span class="pill">${LVICON[l]} ${l}</span><span>${esc(LVDESC[l])}</span></div>`).join('')}</div>
@@ -425,6 +426,7 @@ function parseBackup(text){let j;try{j=JSON.parse(text);}catch(e){return null;}
   return{root:r,date:typeof j.date==='string'?j.date.slice(0,10):'?'};}
 function backupJSON(){return JSON.stringify({app:'idiomas',v:2,date:dayKey(),root:ROOT});}
 function summary(root){return LCODES.filter(c=>root.langs[c]&&root.langs[c].placed).map(c=>{const s=root.langs[c],a=avgOf(s);return `${LANGS[c].n}: nivel ${LV[minLvOf(s)]}, promedio ${a!==null?fmt(a):'—'}`;}).join(' · ')||'sin avance en ningún idioma';}
+if(window.CL_MANT){window.CL_MANT.puedeBackup=()=>!!DL;window.CL_MANT.backup=async()=>{try{await DL.save({filename:'avance-idiomas-'+dayKey()+'.json',data:backupJSON()});markBackup();toast('Avance descargado.');}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar.');}};}
 function backupCard(){
   const prev=pending?`<div class="why"><b>Archivo listo para recuperar</b> (${esc(pending.date)}):<br>${esc(summary(pending.root))}<p class="small">Si continúas, esto <b>reemplaza</b> el avance que hay ahora en este dispositivo.</p><div class="row2"><button class="btn sm" data-bk="apply">Reemplazar mi avance</button><button class="btn sm alt" data-bk="cancel">Cancelar</button></div></div>`:'';
   return `<div class="card"><h2>💾 Mi avance</h2><p class="small muted">Para llevar tu avance a otro dispositivo, o guardarlo por si borras los datos del navegador.</p>
