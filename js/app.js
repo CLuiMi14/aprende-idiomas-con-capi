@@ -111,7 +111,7 @@ function speak(text,rate){
   if(TTS){TTS.speak(text,{language:cfg.ttsc,rate:rate||1}).catch(fb);}else fb();
 }
 // Descarga del respaldo: archivo normal del navegador
-const DL={save({filename,data}){const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve();}};
+const DL={save({filename,data}){return CLGuardar.guardar(new Blob([data],{type:'application/json'}),filename,{titulo:'Respaldo CapyLearn'}).then(r=>{if(r==='cancelado'){const e=new Error('cancelado');e.code='declined';throw e;}DL.last=r;});}};
 // Instalación como app (PWA)
 let installBtn=null,deferredPrompt=null;
 const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -240,7 +240,7 @@ function menuView(){
 ${ROOT.name?'':`<div class="card"><p class="small muted">¿Cómo te llamas? (se guarda solo en este dispositivo)</p><div class="row"><input id="nameIn" class="inp" style="margin:0" placeholder="Tu nombre" maxlength="30"><button id="nameBtn" class="btn sm">Guardar</button></div></div>`}
 <div class="grid">${tiles}</div>
 <p class="small muted center">Cada idioma tiene su propio progreso, guardado en este dispositivo.</p>
-${bkDue()?`<div class="card note"><b>⏰ Hace ${bkDays()} días sin respaldo.</b><br>Descarga tu avance para no perderlo.${DL?'<button class="btn sm" data-bk="dl" style="margin-top:8px">⬇️ Descargar ahora</button>':''}</div>`:''}
+${bkDue()?`<div class="card note"><b>⏰ Hace ${bkDays()} días sin respaldo.</b><br>Descarga tu avance para no perderlo.${DL?'<button class="btn sm" data-bk="dl" style="margin-top:8px">⬇️ Respaldar ahora</button>':''}</div>`:''}
 ${backupCard()}
 <div id="clm-host"></div>
 ${installBtn?`<div class="card"><button class="btn alt" id="inst">📲 Instalar CapyLearn como app</button></div>`:''}`;}
@@ -426,16 +426,16 @@ function parseBackup(text){let j;try{j=JSON.parse(text);}catch(e){return null;}
   return{root:r,date:typeof j.date==='string'?j.date.slice(0,10):'?'};}
 function backupJSON(){return JSON.stringify({app:'idiomas',v:2,date:dayKey(),root:ROOT});}
 function summary(root){return LCODES.filter(c=>root.langs[c]&&root.langs[c].placed).map(c=>{const s=root.langs[c],a=avgOf(s);return `${LANGS[c].n}: nivel ${LV[minLvOf(s)]}, promedio ${a!==null?fmt(a):'—'}`;}).join(' · ')||'sin avance en ningún idioma';}
-if(window.CL_MANT){window.CL_MANT.puedeBackup=()=>!!DL;window.CL_MANT.backup=async()=>{try{await DL.save({filename:'avance-idiomas-'+dayKey()+'.json',data:backupJSON()});markBackup();toast('Avance descargado.');}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar.');}};}
+if(window.CL_MANT){window.CL_MANT.puedeBackup=()=>!!DL;window.CL_MANT.backup=async()=>{try{await DL.save({filename:'avance-idiomas-'+dayKey()+'.json',data:backupJSON()});markBackup();toast(CLGuardar.mensaje(DL.last));}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar.');}};}
 function backupCard(){
   const prev=pending?`<div class="why"><b>Archivo listo para recuperar</b> (${esc(pending.date)}):<br>${esc(summary(pending.root))}<p class="small">Si continúas, esto <b>reemplaza</b> el avance que hay ahora en este dispositivo.</p><div class="row2"><button class="btn sm" data-bk="apply">Reemplazar mi avance</button><button class="btn sm alt" data-bk="cancel">Cancelar</button></div></div>`:'';
   return `<div class="card"><h2>💾 Mi avance</h2><p class="small muted">Para llevar tu avance a otro dispositivo, o guardarlo por si borras los datos del navegador.</p>
-<div class="sq">${DL?'<button class="sqb" data-bk="dl"><span>⬇️</span>Descargar</button>':''}<label class="sqb filebtn"><span>📂</span>Recuperar<input type="file" id="bkfile" accept=".json,application/json" hidden></label><button class="sqb" data-bk="txt"><span>📋</span>${showTxt?'Ocultar':'Texto'}</button><button class="sqb" data-act="pin"><span>🔒</span>PIN</button><button class="sqb" data-act="info"><span>ℹ️</span>Info</button>${lsGet(KPREV)?'<button class="sqb" data-bk="undo"><span>↩️</span>Deshacer</button>':''}</div>
+<div class="sq">${DL?'<button class="sqb" data-bk="dl"><span>⬇️</span>Respaldar</button>':''}<label class="sqb filebtn"><span>📂</span>Recuperar<input type="file" id="bkfile" accept=".json,application/json,.txt,text/plain" hidden></label><button class="sqb" data-bk="txt"><span>📋</span>${showTxt?'Ocultar':'Texto'}</button><button class="sqb" data-act="pin"><span>🔒</span>PIN</button><button class="sqb" data-act="info"><span>ℹ️</span>Info</button>${lsGet(KPREV)?'<button class="sqb" data-bk="undo"><span>↩️</span>Deshacer</button>':''}</div>
 ${showTxt?`<textarea id="bktxt" class="inp" rows="4" placeholder="Pega aquí un respaldo para recuperarlo…">${esc(backupJSON())}</textarea><div class="row2"><button class="btn sm alt" data-bk="copy">Copiar</button><button class="btn sm" data-bk="paste">Recuperar desde este texto</button></div>`:''}
 ${prev}</div>`;}
 function bindBackup(){
   document.querySelectorAll('[data-bk]').forEach(b=>b.onclick=async()=>{const a=b.dataset.bk;
-    if(a==='dl'){try{await DL.save({filename:'avance-idiomas-'+dayKey()+'.json',data:backupJSON()});markBackup();view();toast('Avance descargado.');}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar. Prueba con el respaldo en texto.');}}
+    if(a==='dl'){try{await DL.save({filename:'avance-idiomas-'+dayKey()+'.json',data:backupJSON()});markBackup();view();toast(CLGuardar.mensaje(DL.last));}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar. Prueba con el respaldo en texto.');}}
     else if(a==='txt'){showTxt=!showTxt;view();}
     else if(a==='copy'){try{await navigator.clipboard.writeText(backupJSON());markBackup();toast('Copiado. Pégalo donde quieras guardarlo.');}catch(e){const t=$('#bktxt');if(t){t.select();}toast('Selecciona el texto y cópialo con Ctrl+C.');}}
     else if(a==='paste'){const t=$('#bktxt');const r=parseBackup(t?t.value:'');if(!r){toast('Ese texto no es un respaldo válido.');return;}pending=r;view();}
