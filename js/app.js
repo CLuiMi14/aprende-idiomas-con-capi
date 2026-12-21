@@ -451,7 +451,6 @@ view();
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').then(reg=>{
-      reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(nw)nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)toast('Hay una versión nueva. Cierra y abre la app para usarla.');});});
     }).catch(()=>{});
   });
 }
